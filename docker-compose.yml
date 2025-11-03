@@ -1,0 +1,38 @@
+# Define la versión del formato de archivo de Docker Compose. Es importante para la compatibilidad.
+version: '3.8'
+
+# Aquí se definen todos los servicios (contenedores) que formarán tu aplicación.
+services:
+  # Este es el nombre que le das a tu servicio dentro de Docker Compose.
+  # Puedes llamarlo como quieras (ej: "database", "mongo_db", etc.).
+  mongodb_administrador_saludmap:
+    # Le dice a Docker qué imagen usar como plantilla.
+    # 'mongo:latest' significa: "usa la imagen oficial de MongoDB con la etiqueta 'latest' (la más reciente)".
+    image: mongo:latest
+    # Un nombre fácil de recordar para el contenedor una vez que esté corriendo.
+    # Si no lo pones, Docker le asigna uno aleatorio.
+    container_name: mongodb_administrador_saludmap
+    # Política de reinicio. 'always' significa que si el contenedor se detiene por alguna razón (ej: un error o un reinicio del sistema), Docker intentará levantarlo de nuevo automáticamente.
+    restart: always
+    # Mapeo de puertos. Conecta un puerto de tu máquina (anfitrión) a un puerto del contenedor.
+    # "27017:27017" significa: "Cualquier cosa que llegue al puerto 27017 de mi computadora, reenvíala al puerto 27017 dentro del contenedor".
+    # El puerto 27017 es el puerto por defecto de MongoDB. Esto te permite conectarte a la base de datos desde tu aplicación NestJS como si estuviera instalada localmente.
+    ports:
+      - "27017:27017"
+    # Volúmenes. ¡Esto es muy importante! Los contenedores son efímeros. Si eliminas un contenedor, todos los datos dentro de él se pierden.
+    # Un volumen conecta una carpeta de tu máquina a una carpeta dentro del contenedor para que los datos persistan.
+    # 'mongo_data:/data/db' significa: "Crea un volumen gestionado por Docker llamado 'mongo_data' y móntalo en la carpeta '/data/db' dentro del contenedor".
+    # MongoDB guarda sus datos en '/data/db', así que estamos guardando los datos de la base de datos fuera del contenedor.
+    volumes:
+      - mongo_data:/data/db
+    # Variables de entorno. Sirven para configurar el servicio dentro del contenedor.
+    environment:
+      # Estas son variables específicas que la imagen de 'mongo' entiende.
+      # Crean un usuario administrador la primera vez que se inicia la base de datos.
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: 123456
+
+# Aquí se declaran los volúmenes que Docker va a gestionar.
+volumes:
+  # Declara el volumen 'mongo_data' que usamos arriba. Docker se encarga de crearlo y administrarlo en un lugar seguro de tu sistema.
+  mongo_data:
